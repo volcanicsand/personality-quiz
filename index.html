@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What Element Are You?</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #f0e6f6;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(200, 170, 230, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 85% 20%, rgba(170, 210, 240, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 50% 85%, rgba(255, 200, 180, 0.3) 0%, transparent 50%);
+            min-height: 100vh;
+            color: #4a3660;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .header {
+            text-align: center;
+            padding: 1.5rem 0 1rem;
+        }
+
+        .header .icon { font-size: 2rem; display: block; margin-bottom: 0.3rem; }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #6b4d8a;
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.5);
+        }
+
+        .header .subtitle {
+            font-size: 0.9rem;
+            color: #9a7fb8;
+            margin-top: 0.3rem;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.5);
+            border-radius: 20px;
+            height: 12px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            border: 2px solid rgba(107,77,138,0.15);
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #b388d9, #7c5caa);
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.4s ease;
+        }
+
+        .progress-label {
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #9a7fb8;
+            margin-bottom: 0.5rem;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.85);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 2px solid rgba(107,77,138,0.12);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #4a2d6e;
+            line-height: 1.4;
+            margin-bottom: 1.2rem;
+            text-align: center;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .option-btn {
+            background: #f3ecf8;
+            border: 2px solid rgba(107,77,138,0.15);
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #4a3660;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            background: #e8daf2;
+            border-color: #7c5caa;
+            transform: translateX(4px);
+        }
+
+        .option-btn.selected {
+            background: #7c5caa;
+            color: white;
+            border-color: #7c5caa;
+        }
+
+        /* Result screen */
+        .result { text-align: center; }
+        .result .result-icon { font-size: 3rem; margin-bottom: 0.5rem; }
+        .result h2 { color: #6b4d8a; font-size: 1.6rem; margin-bottom: 0.3rem; }
+        .result .result-type {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #c0732a;
+            margin-bottom: 0.8rem;
+        }
+        .result .result-desc {
+            font-size: 0.95rem;
+            color: #4a3660;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        .result .traits {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            justify-content: center;
+            margin-bottom: 1.2rem;
+        }
+        .result .trait {
+            background: #f3ecf8;
+            border: 1px solid rgba(107,77,138,0.2);
+            border-radius: 20px;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #6b4d8a;
+        }
+
+        .btn {
+            background: #7c5caa;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 0.9rem 2rem;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: #5e4088; }
+
+        .share-row {
+            margin-top: 0.8rem;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+        .share-btn {
+            background: #e8daf2;
+            color: #6b4d8a;
+            border: none;
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .share-btn:hover { background: #d9c6ea; }
+
+        /* Start screen */
+        .start { text-align: center; }
+        .start p { font-size: 0.95rem; color: #6b4d8a; margin-bottom: 1.2rem; line-height: 1.5; }
+
+        @media (max-width: 400px) {
+            .header h1 { font-size: 1.3rem; }
+            .question-text { font-size: 1.05rem; }
+            .option-btn { font-size: 0.9rem; padding: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <span class="icon">✨</span>
+            <h1>What Element Are You?</h1>
+            <div class="subtitle">Answer honestly -- there are no wrong answers!</div>
+        </div>
+
+        <div id="progress-section" style="display:none;">
+            <div class="progress-label"><span id="qnum">1</span> of <span id="qtotal">15</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        </div>
+
+        <div class="card" id="card">
+            <div class="start">
+                <p>Answer 15 quick questions to discover which element matches your personality. Pick whatever feels most like you!</p>
+                <button class="btn" onclick="startQuiz()">Let's Go!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+const types = {
+    leader: {
+        name: "Fire",
+        icon: "🔥",
+        color: "#e74c3c",
+        season: "Summer",
+        desc: "You burn bright! Fire personalities are passionate, confident, and full of energy. You light up a room and inspire the people around you. You're not afraid to take charge and you go after what you want. Your warmth draws people in, and your spark can't be ignored.",
+        traits: ["Passionate", "Bold", "Energetic", "Confident", "Driven"]
+    },
+    creative: {
+        name: "Starlight",
+        icon: "✨",
+        color: "#9b59b6",
+        season: "Night Sky",
+        desc: "You're one of a kind -- mysterious, creative, and full of wonder. Like the stars, you shine brightest when everything else is dark. You see beauty and magic where others see ordinary. Your imagination is endless and your ideas light up the world in unexpected ways.",
+        traits: ["Imaginative", "Dreamy", "Unique", "Inspiring", "Magical"]
+    },
+    helper: {
+        name: "Earth",
+        icon: "🌿",
+        color: "#27ae60",
+        season: "Spring",
+        desc: "You are grounded, nurturing, and steady as the earth itself. Like spring, you help things grow -- especially the people you love. You're the roots that hold everything together. People feel safe with you because you genuinely care, and your kindness makes the world better.",
+        traits: ["Nurturing", "Steady", "Warm", "Loyal", "Generous"]
+    },
+    thinker: {
+        name: "Ice",
+        icon: "❄️",
+        color: "#3498db",
+        season: "Winter",
+        desc: "Cool, clear, and brilliant. Like ice, you have a crystal-clear way of seeing the world. Your mind is sharp and you think deeply about things others skip over. You value precision, knowledge, and truth. There's a quiet beauty in the way you understand the world.",
+        traits: ["Sharp", "Clear-minded", "Thoughtful", "Calm", "Precise"]
+    },
+    adventurer: {
+        name: "Lightning",
+        icon: "⚡",
+        color: "#f39c12",
+        season: "Storm Season",
+        desc: "Electric! You're fast, exciting, and impossible to predict. Like lightning, you strike with sudden brilliance and leave everyone amazed. You crave adventure, hate standing still, and bring an energy that's absolutely contagious. Life is never boring with you around.",
+        traits: ["Thrilling", "Spontaneous", "Fearless", "Electrifying", "Free"]
+    },
+    peacemaker: {
+        name: "Water",
+        icon: "🌊",
+        color: "#1abc9c",
+        season: "Autumn",
+        desc: "You flow. Like water, you're adaptable, calming, and deeper than people realize. You find your way around obstacles instead of crashing into them. You bring peace wherever you go and have a quiet strength that runs deep. Still waters really do run deep with you.",
+        traits: ["Flowing", "Peaceful", "Adaptable", "Deep", "Gentle"]
+    }
+};
+
+const questions = [
+    {
+        q: "It's Saturday and you have nothing planned. What sounds best?",
+        opts: [
+            { text: "Organize something fun for my friends", type: "leader" },
+            { text: "Work on a creative project", type: "creative" },
+            { text: "Call someone I haven't talked to in a while", type: "helper" },
+            { text: "Read, watch a documentary, or learn something new", type: "thinker" },
+            { text: "Go somewhere I've never been before", type: "adventurer" },
+            { text: "Relax at home -- peace and quiet!", type: "peacemaker" }
+        ]
+    },
+    {
+        q: "Your group of friends can't decide where to eat. What do you do?",
+        opts: [
+            { text: "Just pick a place and say 'let's go'", type: "leader" },
+            { text: "Suggest somewhere interesting and different", type: "creative" },
+            { text: "Ask everyone what they're in the mood for", type: "helper" },
+            { text: "Look up reviews and find the best option", type: "thinker" },
+            { text: "Say 'let's just walk and see what we find!'", type: "adventurer" },
+            { text: "Say 'I'm good with whatever everyone else wants'", type: "peacemaker" }
+        ]
+    },
+    {
+        q: "Which school subject would you enjoy most?",
+        opts: [
+            { text: "Business or leadership class", type: "leader" },
+            { text: "Art, music, or creative writing", type: "creative" },
+            { text: "Psychology or anything about people", type: "helper" },
+            { text: "Science or math", type: "thinker" },
+            { text: "PE or outdoor education", type: "adventurer" },
+            { text: "Philosophy or meditation", type: "peacemaker" }
+        ]
+    },
+    {
+        q: "Two of your friends are in an argument. What do you do?",
+        opts: [
+            { text: "Tell them both to cut it out and move on", type: "leader" },
+            { text: "Try to lighten the mood with humor or a distraction", type: "creative" },
+            { text: "Listen to both sides and comfort them", type: "helper" },
+            { text: "Try to figure out what the real issue is", type: "thinker" },
+            { text: "Suggest they do something fun together to reset", type: "adventurer" },
+            { text: "Help them find a compromise", type: "peacemaker" }
+        ]
+    },
+    {
+        q: "What kind of superpower would you want?",
+        opts: [
+            { text: "Super strength", type: "leader" },
+            { text: "The power to create anything from imagination", type: "creative" },
+            { text: "Healing powers", type: "helper" },
+            { text: "Super intelligence", type: "thinker" },
+            { text: "Teleportation", type: "adventurer" },
+            { text: "Invisibility", type: "peacemaker" }
+        ]
+    },
+    {
+        q: "What stresses you out the most?",
+        opts: [
+            { text: "When things feel out of control", type: "leader" },
+            { text: "Being forced to do things the boring way", type: "creative" },
+            { text: "Seeing someone I care about upset", type: "helper" },
+            { text: "Not understanding something", type: "thinker" },
+            { text: "Being stuck in a routine", type: "adventurer" },
+            { text: "Conflict and drama", type: "peacemaker" }
+        ]
+    },
+    {
+        q: "Pick a dream vacation:",
+        opts: [
+            { text: "A big city where I can explore and do everything", type: "leader" },
+            { text: "An inspiring place like Paris, Kyoto, or a music festival", type: "creative" },
+            { text: "Volunteering abroad or visiting family", type: "helper" },
+            { text: "A museum-packed trip to somewhere historic", type: "thinker" },
+            { text: "Backpacking through mountains or jungles", type: "adventurer" },
+            { text: "A quiet cabin by a lake", type: "peacemaker" }
+        ]
+    },
+    {
+        q: "What do people come to you for?",
+        opts: [
+            { text: "To get things done or make a decision", type: "leader" },
+            { text: "For ideas and a fresh perspective", type: "creative" },
+            { text: "When they need to talk or feel better", type: "helper" },
+            { text: "When they need something figured out or explained", type: "thinker" },
+            { text: "When they want to have fun", type: "adventurer" },
+            { text: "When they need someone calm and fair", type: "peacemaker" }
+        ]
+    },
+    {
+        q: "How do you feel about rules?",
+        opts: [
+            { text: "Rules are fine -- but I should be the one making them", type: "leader" },
+            { text: "Rules are meant to be bent creatively", type: "creative" },
+            { text: "I follow them if they're fair to everyone", type: "helper" },
+            { text: "Rules should be logical and make sense", type: "thinker" },
+            { text: "Rules are suggestions at best", type: "adventurer" },
+            { text: "I follow the rules to keep the peace", type: "peacemaker" }
+        ]
+    },
+    {
+        q: "You're working on a group project. What role do you take?",
+        opts: [
+            { text: "I organize the group and delegate tasks", type: "leader" },
+            { text: "I come up with the concept and design", type: "creative" },
+            { text: "I make sure everyone's included and doing okay", type: "helper" },
+            { text: "I do the research and make sure facts are right", type: "thinker" },
+            { text: "I suggest the boldest, most fun approach", type: "adventurer" },
+            { text: "I go with the flow and help where needed", type: "peacemaker" }
+        ]
+    },
+    {
+        q: "What kind of movie do you pick on movie night?",
+        opts: [
+            { text: "An epic with a strong main character", type: "leader" },
+            { text: "Something artsy, weird, or visually stunning", type: "creative" },
+            { text: "Something heartwarming or a feel-good story", type: "helper" },
+            { text: "A mystery, thriller, or mind-bending plot", type: "thinker" },
+            { text: "An action or adventure movie", type: "adventurer" },
+            { text: "Whatever everyone else wants to watch", type: "peacemaker" }
+        ]
+    },
+    {
+        q: "What's your biggest strength?",
+        opts: [
+            { text: "I get things done no matter what", type: "leader" },
+            { text: "I think outside the box", type: "creative" },
+            { text: "I truly care about people", type: "helper" },
+            { text: "I'm good at figuring things out", type: "thinker" },
+            { text: "I'm not afraid to try new things", type: "adventurer" },
+            { text: "I stay calm when others don't", type: "peacemaker" }
+        ]
+    },
+    {
+        q: "How do you recharge after a long day?",
+        opts: [
+            { text: "Planning what I'm going to accomplish next", type: "leader" },
+            { text: "Drawing, writing, playing music, or making something", type: "creative" },
+            { text: "Hanging out with people I love", type: "helper" },
+            { text: "Quiet time alone with my thoughts", type: "thinker" },
+            { text: "Going for a run, walk, or doing something active", type: "adventurer" },
+            { text: "Just vibing -- no pressure, no plans", type: "peacemaker" }
+        ]
+    },
+    {
+        q: "You find $20 on the ground. What do you do?",
+        opts: [
+            { text: "Keep it -- finder's keepers", type: "leader" },
+            { text: "Think about what cool thing I could buy with it", type: "creative" },
+            { text: "Try to find who dropped it", type: "helper" },
+            { text: "Wonder about the probability of finding money", type: "thinker" },
+            { text: "Spend it on something spontaneous right now", type: "adventurer" },
+            { text: "Save it for later, no big deal", type: "peacemaker" }
+        ]
+    },
+    {
+        q: "Last question! Pick a word that describes you best:",
+        opts: [
+            { text: "Determined", type: "leader" },
+            { text: "Unique", type: "creative" },
+            { text: "Kind", type: "helper" },
+            { text: "Smart", type: "thinker" },
+            { text: "Brave", type: "adventurer" },
+            { text: "Chill", type: "peacemaker" }
+        ]
+    }
+];
+
+let currentQ = 0;
+let scores = { leader: 0, creative: 0, helper: 0, thinker: 0, adventurer: 0, peacemaker: 0 };
+
+function startQuiz() {
+    currentQ = 0;
+    scores = { leader: 0, creative: 0, helper: 0, thinker: 0, adventurer: 0, peacemaker: 0 };
+    document.getElementById('progress-section').style.display = 'block';
+    document.getElementById('qtotal').textContent = questions.length;
+    showQuestion();
+}
+
+function showQuestion() {
+    const q = questions[currentQ];
+    document.getElementById('qnum').textContent = currentQ + 1;
+    const pct = (currentQ / questions.length) * 100;
+    document.getElementById('progress-fill').style.width = pct + '%';
+
+    // Shuffle options for variety
+    const shuffled = [...q.opts].sort(() => Math.random() - 0.5);
+
+    let html = `<div class="question-text">${q.q}</div><div class="options">`;
+    shuffled.forEach((opt, i) => {
+        html += `<button class="option-btn" onclick="answer('${opt.type}', this)">${opt.text}</button>`;
+    });
+    html += '</div>';
+    document.getElementById('card').innerHTML = html;
+}
+
+function answer(type, btn) {
+    // Visual feedback
+    document.querySelectorAll('.option-btn').forEach(b => b.style.pointerEvents = 'none');
+    btn.classList.add('selected');
+
+    scores[type]++;
+    currentQ++;
+
+    setTimeout(() => {
+        if (currentQ >= questions.length) {
+            showResult();
+        } else {
+            showQuestion();
+        }
+    }, 400);
+}
+
+function showResult() {
+    document.getElementById('progress-fill').style.width = '100%';
+    document.getElementById('qnum').textContent = questions.length;
+
+    // Find the winning type
+    let maxType = 'leader';
+    let maxScore = 0;
+    for (const [type, sc] of Object.entries(scores)) {
+        if (sc > maxScore) {
+            maxScore = sc;
+            maxType = type;
+        }
+    }
+
+    const result = types[maxType];
+
+    // Find runner-up
+    let runnerUp = null;
+    let runnerScore = 0;
+    for (const [type, sc] of Object.entries(scores)) {
+        if (type !== maxType && sc > runnerScore) {
+            runnerScore = sc;
+            runnerUp = type;
+        }
+    }
+
+    let runnerText = '';
+    if (runnerUp && runnerScore > 0) {
+        runnerText = `<p style="font-size:0.85rem; color:#9a7fb8; margin-top:0.8rem;">Runner-up: ${types[runnerUp].icon} ${types[runnerUp].name}</p>`;
+    }
+
+    document.getElementById('card').innerHTML = `
+        <div class="result">
+            <div class="result-icon">${result.icon}</div>
+            <h2>Your element is...</h2>
+            <div class="result-type" style="color:${result.color}">${result.name}</div>
+            <div style="font-size:0.85rem; color:#9a7fb8; margin-bottom:0.8rem;">Season: ${result.season}</div>
+            <div class="result-desc">${result.desc}</div>
+            <div class="traits">
+                ${result.traits.map(t => `<span class="trait">${t}</span>`).join('')}
+            </div>
+            ${runnerText}
+            <button class="btn" onclick="startQuiz()">Take It Again</button>
+            <div class="share-row">
+                <button class="share-btn" onclick="copyResult()">Copy My Result</button>
+            </div>
+        </div>
+    `;
+}
+
+function copyResult() {
+    let maxType = 'leader';
+    let maxScore = 0;
+    for (const [type, sc] of Object.entries(scores)) {
+        if (sc > maxScore) { maxScore = sc; maxType = type; }
+    }
+    const r = types[maxType];
+    const text = `My element is ${r.icon} ${r.name} (Season: ${r.season})! My traits: ${r.traits.join(', ')}. Find your element: ${window.location.href}`;
+    navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector('.share-btn');
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Copy My Result', 2000);
+    });
+}
+    </script>
+</body>
+</html>
